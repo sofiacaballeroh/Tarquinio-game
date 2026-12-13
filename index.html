@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarquinio el Soberbio - El último rey de Roma</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="game-container" tabindex="0">
+    <canvas id="game-canvas" width="480" height="270"></canvas>
+
+    <!-- PANTALLA INICIAL -->
+    <section id="title-screen" class="title-screen" aria-label="Pantalla inicial">
+      <div class="title-panel">
+        <div class="title-ornament">
+          <canvas id="title-emblem" width="32" height="32"></canvas>
+          <span>CRÓNICA DE LA MONARQUÍA ROMANA</span>
+        </div>
+        <h1 class="game-title">TARQUINIO EL SOBERBIO</h1>
+        <p class="game-subtitle">El último rey de Roma.</p>
+
+        <nav class="title-menu" aria-label="Menú principal">
+          <button id="btn-new-game" class="menu-btn primary" type="button">
+            <canvas class="btn-icon" data-icon="sword" width="12" height="12"></canvas>
+            <span>Nueva partida</span>
+          </button>
+          <button id="btn-continue-game" class="menu-btn" type="button">
+            <canvas class="btn-icon" data-icon="scroll" width="12" height="12"></canvas>
+            <span>Continuar</span>
+          </button>
+          <button id="btn-menu-chapters" class="menu-btn" type="button">
+            <canvas class="btn-icon" data-icon="map" width="12" height="12"></canvas>
+            <span>Capítulos</span>
+          </button>
+          <button id="btn-menu-info" class="menu-btn" type="button">
+            <canvas class="btn-icon" data-icon="book" width="12" height="12"></canvas>
+            <span>Información histórica</span>
+          </button>
+          <button id="btn-menu-credits" class="menu-btn" type="button">
+            <canvas class="btn-icon" data-icon="laurel" width="12" height="12"></canvas>
+            <span>Créditos</span>
+          </button>
+          <button id="btn-title-audio" class="menu-btn" type="button">
+            <span id="title-audio-label">Sonido: Activado</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- INTERFAZ DURANTE EL JUEGO -->
+    <div id="hud-overlay" class="hidden">
+      <div class="hud-row-top">
+        <div class="hud-chip location-chip" id="hud-location">
+          <canvas class="hud-icon" data-icon="map" width="12" height="12"></canvas>
+          <span id="location-name">CALLES DE LA ANTIGUA ROMA</span>
+        </div>
+
+        <div class="hud-chip progress-chip" id="hud-progress">
+          <canvas class="hud-icon" data-icon="laurel" width="12" height="12"></canvas>
+          <span id="progress-text">Progreso: 0/8 (0%)</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn" id="btn-hud-inventory" type="button">
+          <canvas class="hud-icon" data-icon="bag" width="12" height="12"></canvas>
+          <span>Inventario</span>
+        </button>
+        <button class="hud-btn" id="btn-hud-quests" type="button">
+          <canvas class="hud-icon" data-icon="scroll" width="12" height="12"></canvas>
+          <span>Misiones</span>
+        </button>
+        <button class="hud-btn secondary" id="btn-hud-audio" type="button">
+          <span id="hud-audio-label">Audio: ON</span>
+        </button>
+        <button class="hud-btn secondary" id="btn-hud-pause" type="button">
+          <canvas class="hud-icon" data-icon="pause" width="12" height="12"></canvas>
+          <span>Pausa</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OBJETIVO ACTUAL -->
+    <div id="objective-bar" class="hidden">
+      <span class="obj-label">OBJETIVO ACTUAL:</span>
+      <span id="objective-text">Habla con Publio Valerio y reúne las 4 reliquias cívicas.</span>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div id="interaction-toast" class="hidden"></div>
+
+    <!-- Ventana de diálogo inferior -->
+    <div id="dialogue-box" class="hidden" role="dialog" aria-live="polite">
+      <div class="dialogue-portrait-wrap">
+        <canvas id="dialogue-portrait" width="48" height="48"></canvas>
+        <div class="dialogue-role" id="dialogue-role">ROL</div>
+      </div>
+
+      <div class="dialogue-content">
+        <div class="dialogue-header">
+          <div>
+            <span class="dialogue-name" id="dialogue-name">Nombre</span>
+            <span class="dialogue-desc" id="dialogue-desc">Descripción</span>
+          </div>
+          <button id="btn-close-dialogue" type="button">Cerrar [Esc]</button>
+        </div>
+
+        <p class="dialogue-text" id="dialogue-text"></p>
+
+        <div class="dialogue-footer">
+          <span class="dialogue-step" id="dialogue-step">1/1</span>
+          <button id="btn-next-dialogue" type="button">Continuar [E]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENÚ DE CAPÍTULOS -->
+    <div id="chapters-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">RECORRIDO CRONOLÓGICO</span>
+            <h2>Capítulos de la Historia</h2>
+          </div>
+          <button id="btn-close-chapters" type="button">×</button>
+        </div>
+        <div id="chapters-grid" class="chapters-grid"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE INVENTARIO, RECOMPENSAS E INSIGNIAS -->
+    <div id="inventory-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">OBJETOS, RECOMPENSAS E INSIGNIAS</span>
+            <h2>Inventario y Logros Históricos</h2>
+          </div>
+          <button id="btn-close-inventory" type="button">×</button>
+        </div>
+        <div id="inventory-content" class="modal-body-stack"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE MISIONES Y MINIJUEGOS SUPERADOS -->
+    <div id="quests-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">CAPÍTULOS Y MINIJUEGOS</span>
+            <h2>Progreso de Misiones</h2>
+          </div>
+          <button id="btn-close-quests" type="button">×</button>
+        </div>
+        <div id="quests-content" class="modal-body-stack"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE PAUSA -->
+    <div id="pause-modal" class="modal-backdrop hidden">
+      <div class="modal-card pause-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">JUEGO EN PAUSA</span>
+            <h2>Menú de Pausa</h2>
+          </div>
+          <button id="btn-close-pause" type="button">×</button>
+        </div>
+        <div class="pause-actions">
+          <button id="btn-resume-game" class="menu-btn primary" type="button">Reanudar partida</button>
+          <button id="btn-pause-save" class="menu-btn" type="button">Guardar partida</button>
+          <button id="btn-pause-chapters" class="menu-btn" type="button">Capítulos</button>
+          <button id="btn-pause-info" class="menu-btn" type="button">Información histórica</button>
+          <button id="btn-pause-reset" class="menu-btn" type="button">Reiniciar progreso</button>
+          <button id="btn-pause-title" class="menu-btn" type="button">Volver a la pantalla inicial</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE INFORMACIÓN HISTÓRICA -->
+    <div id="info-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">RIGOR Y FUENTES</span>
+            <h2>Información Histórica y Códice</h2>
+          </div>
+          <button id="btn-close-info" type="button">×</button>
+        </div>
+        <div id="info-content" class="modal-body-stack"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CRÉDITOS -->
+    <div id="credits-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">PRODUCCIÓN EDUCATIVA</span>
+            <h2>Créditos</h2>
+          </div>
+          <button id="btn-close-credits" type="button">×</button>
+        </div>
+        <div class="modal-body-stack">
+          <div class="info-box">
+            <h3>Tarquinio el Soberbio · El último rey de Roma</h3>
+            <p>Videojuego educativo interactivo en HTML5, CSS y JavaScript con estética pixel art de inspiración retro y audio procedimental sin archivos externos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE CONCLUSIÓN DEL JUEGO -->
+    <div id="ending-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag">CONCLUSIÓN HISTÓRICA · 509 A. C.</span>
+            <h2>El Fin de la Monarquía y el Nacimiento de la República</h2>
+          </div>
+          <button id="btn-close-ending" type="button">×</button>
+        </div>
+        <div id="ending-content" class="modal-body-stack"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE MINIJUEGOS HISTÓRICOS -->
+    <div id="minigame-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-tag" id="mg-chapter-tag">CAPÍTULO 1</span>
+            <h2 id="mg-title">Título del Minijuego</h2>
+          </div>
+          <button id="btn-close-minigame" type="button">×</button>
+        </div>
+
+        <div class="mg-briefing">
+          <p><strong>Objetivo:</strong> <span id="mg-objective"></span></p>
+          <p><strong>Instrucciones:</strong> <span id="mg-instructions"></span></p>
+        </div>
+
+        <div id="mg-stage" class="mg-stage"></div>
+        <div id="mg-feedback" class="mg-feedback hidden"></div>
+      </div>
+    </div>
+
+    <!-- Controles táctiles -->
+    <div id="touch-controls">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+      <button id="btn-interact" type="button" aria-label="Interactuar">E</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
